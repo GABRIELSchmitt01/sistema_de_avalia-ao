@@ -1,0 +1,7 @@
+# Ignora arquivos desnecessários do contexto Docker
+.git
+.gitignore
+node_modules
+vendor
+*.log
+.DS_Store

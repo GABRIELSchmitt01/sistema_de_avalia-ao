@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: sistema_app
+    ports:
+      - "8081:80" # Mapeia porta 8081 do host para Apache dentro do container
+    volumes:
+      - ./app:/var/www/html:cached # Monta código fonte para desenvolvimento
+    env_file: .env # Carrega variáveis de ambiente do arquivo .env
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    container_name: sistema_mysql
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - mysql_data:/var/lib/mysql # Volume persistente para dados do MySQL
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro # Scripts de inicialização
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: sistema_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80" # phpMyAdmin disponível em http://localhost:8080
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: ${MYSQL_USER}
+      PMA_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
+    name: mysql_data
